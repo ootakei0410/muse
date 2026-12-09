@@ -7,6 +7,8 @@ const { loadEnv, configFromEnv } = require('./config');
 
 function createApp({ channelSecret, store, logger = console } = {}) {
   const app = express();
+  const queue = [];
+  let seq = 0;
   app.disable('x-powered-by');
 
   app.get('/health', (req, res) => {
@@ -29,7 +31,8 @@ function createApp({ channelSecret, store, logger = console } = {}) {
     try {
       const entries = extractTextEntries(payload);
       for (const entry of entries) {
-        await store.appendText(entry);
+        if (store) await store.appendText(entry);
+        else queue.push({ id: ++seq, ...entry });
       }
       logger.info(`POST /line/webhook 200 saved=${entries.length}`);
       return res.json({ ok: true });
@@ -40,17 +43,32 @@ function createApp({ channelSecret, store, logger = console } = {}) {
     }
   });
 
+  const authQueue = (req, res, next) => {
+    if (!channelSecret || req.get('authorization') !== `Bearer ${channelSecret}`) {
+      return res.status(401).json({ ok: false });
+    }
+    return next();
+  };
+  app.get('/queue', authQueue, (req, res) => res.json({ ok: true, entries: queue }));
+  app.post('/queue/ack', authQueue, express.json(), (req, res) => {
+    const ids = new Set((req.body && req.body.ids) || []);
+    for (let i = queue.length - 1; i >= 0; i--) if (ids.has(queue[i].id)) queue.splice(i, 1);
+    return res.json({ ok: true, remaining: queue.length });
+  });
+
   return app;
 }
 
 if (require.main === module) {
   loadEnv();
   const config = configFromEnv();
-  const store = new DriveStore({
-    serviceAccountPath: config.serviceAccountPath,
-    serviceAccountJson: config.serviceAccountJson,
-    rootFolderId: config.driveRootFolderId,
-  });
+  const store = config.serviceAccountJson
+    ? new DriveStore({
+        serviceAccountPath: config.serviceAccountPath,
+        serviceAccountJson: config.serviceAccountJson,
+        rootFolderId: config.driveRootFolderId,
+      })
+    : null;
   const app = createApp({ channelSecret: config.channelSecret, store });
   app.listen(config.port, () => {
     console.info(`listening on port ${config.port}`);
