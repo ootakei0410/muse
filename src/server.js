@@ -63,10 +63,10 @@ if (require.main === module) {
   loadEnv();
   const config = configFromEnv();
   const fs = require('node:fs');
-  const secretPath = '/etc/secrets/service-account.json';
-  const store = config.serviceAccountJson || fs.existsSync(secretPath)
+  const secretPath = (() => { try { const f = fs.readdirSync('/etc/secrets').find((n) => n.endsWith('.json')); return f ? `/etc/secrets/${f}` : ''; } catch { return ''; } })();
+  const store = config.serviceAccountJson || secretPath
     ? new DriveStore({
-        serviceAccountPath: fs.existsSync(secretPath) ? secretPath : config.serviceAccountPath,
+        serviceAccountPath: secretPath || config.serviceAccountPath,
         serviceAccountJson: config.serviceAccountJson,
         rootFolderId: config.driveRootFolderId,
       })
