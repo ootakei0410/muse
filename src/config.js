@@ -34,6 +34,7 @@ function configFromEnv(env = process.env) {
     channelSecret: env.LINE_CHANNEL_SECRET || '',
     channelAccessToken: env.LINE_CHANNEL_ACCESS_TOKEN || '',
     serviceAccountPath: env.GOOGLE_SERVICE_ACCOUNT_PATH || './service-account.json',
+    serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON || '',
     driveRootFolderId: env.DRIVE_ROOT_FOLDER_ID || '',
   };
 }

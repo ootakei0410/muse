@@ -7,8 +7,9 @@ function escapeQueryValue(value) {
 }
 
 class DriveStore {
-  constructor({ serviceAccountPath, rootFolderId = '', driveClient = null } = {}) {
+  constructor({ serviceAccountPath, serviceAccountJson = '', rootFolderId = '', driveClient = null } = {}) {
     this.serviceAccountPath = serviceAccountPath;
+    this.serviceAccountJson = serviceAccountJson;
     this.rootFolderId = rootFolderId;
     this.drive = driveClient;
   }
@@ -18,7 +19,7 @@ class DriveStore {
     // Required lazily so tests and /health work without credentials.
     const { google } = require('googleapis');
     const auth = new google.auth.GoogleAuth({
-      keyFile: this.serviceAccountPath,
+      ...(this.serviceAccountJson ? { credentials: JSON.parse(this.serviceAccountJson) } : { keyFile: this.serviceAccountPath }),
       scopes: ['https://www.googleapis.com/auth/drive'],
     });
     this.drive = google.drive({ version: 'v3', auth });

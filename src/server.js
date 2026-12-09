@@ -48,6 +48,7 @@ if (require.main === module) {
   const config = configFromEnv();
   const store = new DriveStore({
     serviceAccountPath: config.serviceAccountPath,
+    serviceAccountJson: config.serviceAccountJson,
     rootFolderId: config.driveRootFolderId,
   });
   const app = createApp({ channelSecret: config.channelSecret, store });
