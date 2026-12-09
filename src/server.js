@@ -62,9 +62,11 @@ function createApp({ channelSecret, store, logger = console } = {}) {
 if (require.main === module) {
   loadEnv();
   const config = configFromEnv();
-  const store = config.serviceAccountJson
+  const fs = require('node:fs');
+  const secretPath = '/etc/secrets/service-account.json';
+  const store = config.serviceAccountJson || fs.existsSync(secretPath)
     ? new DriveStore({
-        serviceAccountPath: config.serviceAccountPath,
+        serviceAccountPath: fs.existsSync(secretPath) ? secretPath : config.serviceAccountPath,
         serviceAccountJson: config.serviceAccountJson,
         rootFolderId: config.driveRootFolderId,
       })

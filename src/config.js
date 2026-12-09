@@ -35,7 +35,7 @@ function configFromEnv(env = process.env) {
     channelAccessToken: env.LINE_CHANNEL_ACCESS_TOKEN || '',
     serviceAccountPath: env.GOOGLE_SERVICE_ACCOUNT_PATH || './service-account.json',
     serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON || '',
-    driveRootFolderId: env.DRIVE_ROOT_FOLDER_ID || '',
+    driveRootFolderId: env.DRIVE_ROOT_FOLDER_ID || '1wtBpakq3XhRHAkNxi2glaJ6W7N7WBIbh',
   };
 }
 
